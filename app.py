@@ -35,6 +35,17 @@ app = FastAPI(title="TimeWalk", version="0.1.0")
 FEEDBACK: List[dict] = []
 
 
+@app.middleware("http")
+async def no_stale_frontend(request, call_next):
+    # Make browsers revalidate HTML/JS/CSS on every load, so a new deploy is
+    # picked up immediately instead of running cached old code.
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.endswith((".html", ".js", ".css")):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}

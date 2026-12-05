@@ -69,6 +69,10 @@ class TimeWalkTests(unittest.TestCase):
         s = client.get("/api/scenes/padang-1963").json()
         self.assertIn("AI voice", s["audio_note"])
 
+    def test_frontend_not_cached_stale(self):
+        self.assertEqual(client.get("/js/scene.js").headers.get("cache-control"), "no-cache")
+        self.assertEqual(client.get("/").headers.get("cache-control"), "no-cache")
+
     def test_trails(self):
         r = client.get("/api/trails")
         self.assertEqual(r.json()[0]["scene_ids"], ["padang-1963", "bukit-panjang-1942"])
