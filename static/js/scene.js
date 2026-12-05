@@ -179,12 +179,13 @@ const Live = (() => {
           zoom: 1,
           addressControl: false, fullscreenControl: false, motionTrackingControl: false,
           zoomControl: false, panControl: false, enableCloseButton: false, showRoadLabels: false,
-          clickToGo: true, linksControl: true, motionTracking: true,
+          clickToGo: false, linksControl: false, motionTracking: false,
         });
         pano.addListener('pov_changed', syncFromPano);
         pano.addListener('position_changed', syncFromPano);
         pano.addListener('zoom_changed', () => pano.setZoom(1)); // zoom dropped for now
         syncFromPano();
+        bindDrag();
         resolve(true);
       });
     });
@@ -226,42 +227,85 @@ const Live = (() => {
     camEl.object3D.position.set(0, EYE, 0);
   }
 
-  // Mouse = finger: grab the scene and drag it, with a little momentum.
-  // Bound once on the live screen; ignored over buttons/sliders, and when
-  // Street View is active (it has its own drag).
+  // Mouse = finger, for BOTH Street View and the plain backdrop.
+  // We handle all pointer input over the scene ourselves: Street View on
+  // Maps JS 3.67 turns its picture on drag but never reports the new view,
+  // so the 3D figures can't follow it. Instead we drive it with setPov(),
+  // which does report. A click (no drag) walks toward where you clicked.
   let dragBound = false;
+  function currentLook() {
+    if (pano) { const v = pano.getPov(); return { heading: v.heading, pitch: v.pitch }; }
+    return fallbackLook;
+  }
+  function setLook(h, p) {
+    h = (h + 360) % 360; p = Math.max(-88, Math.min(35, p));
+    if (pano) pano.setPov({ heading: h, pitch: p });  // fires pov_changed -> syncFromPano
+    else if (fallbackLook) { fallbackLook.heading = h; fallbackLook.pitch = p; applyCamera(h, p, 1, null); }
+  }
+
+  function stepFrom(lat, lng, bearing, meters) {
+    const R = 6371000, b = bearing * D2R, p1 = lat * D2R, l1 = lng * D2R, d = meters / R;
+    const p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b));
+    const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2));
+    return { lat: p2 / D2R, lng: l2 / D2R };
+  }
+
+  let walking = false;
+  async function walkToward(clientX) {
+    if (!pano || walking) return;
+    const v = pano.getPov();
+    const hfov = 180 / Math.pow(2, pano.getZoom() ?? 1);
+    const heading = v.heading + (clientX / window.innerWidth - 0.5) * hfov;
+    const here = pano.getPosition(), cur = pano.getPano();
+    const svc = new google.maps.StreetViewService();
+    walking = true;
+    for (const dist of [12, 25, 45]) {
+      const target = stepFrom(here.lat(), here.lng(), heading, dist);
+      const found = await new Promise(res => svc.getPanorama(
+        { location: target, radius: Math.max(10, dist * 0.6), source: google.maps.StreetViewSource.OUTDOOR, preference: google.maps.StreetViewPreference.NEAREST },
+        (d, st) => res(st === 'OK' ? d.location.pano : null)));
+      if (found && found !== cur) { pano.setPano(found); pano.setPov({ heading: v.heading, pitch: v.pitch }); walking = false; return; }
+    }
+    walking = false;
+    UI.toast('No street imagery that way. Try another direction.');
+  }
+
   function bindDrag() {
     if (dragBound) return;
     dragBound = true;
     const screen = document.getElementById('screen-live');
-    let down = false, lx = 0, ly = 0, vx = 0, vy = 0, lt = 0, raf = null;
+    const isUI = t => t.closest('button, input, a, label, .timeline, .progress-row, .modal-sheet, .modal-center');
+    let pending = false, dragging = false, sx = 0, sy = 0, lx = 0, ly = 0, vx = 0, vy = 0, lt = 0, raf = null;
     const degPerPx = () => Math.max(90 / window.innerWidth, 0.16);
-    const look = (dx, dy) => {
-      fallbackLook.heading = (fallbackLook.heading - dx * degPerPx() + 360) % 360;
-      fallbackLook.pitch = Math.max(-88, Math.min(35, fallbackLook.pitch + dy * degPerPx()));
-      applyCamera(fallbackLook.heading, fallbackLook.pitch, 1, null);
-    };
+    const look = (dx, dy) => { const c = currentLook(); if (c) setLook(c.heading - dx * degPerPx(), c.pitch + dy * degPerPx()); };
+    const block = e => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); };
+
     screen.addEventListener('pointerdown', e => {
-      if (!fallbackLook || e.target.closest('button, input, a, label, .slider-wrap, .modal-sheet, .modal-center')) return;
-      down = true; lx = e.clientX; ly = e.clientY; vx = vy = 0; lt = performance.now();
+      if (isUI(e.target) || !(pano || fallbackLook)) return;
+      block(e);                                  // Street View never sees raw input
+      pending = true; dragging = false;
+      sx = lx = e.clientX; sy = ly = e.clientY; vx = vy = 0; lt = performance.now();
       cancelAnimationFrame(raf);
       screen.setPointerCapture(e.pointerId);
-      screen.classList.add('dragging');
-      hideHint();
-      e.preventDefault();
-    });
+    }, true);
     screen.addEventListener('pointermove', e => {
-      if (!down) return;
+      if (!pending) return;
+      block(e);
+      if (!dragging && Math.hypot(e.clientX - sx, e.clientY - sy) > 5) { dragging = true; screen.classList.add('dragging'); hideHint(); }
+      if (!dragging) return;
       const dx = e.clientX - lx, dy = e.clientY - ly, now = performance.now(), dt = Math.max(now - lt, 1);
       const cap = v => Math.max(-1.2, Math.min(1.2, v)); vx = cap(dx / dt); vy = cap(dy / dt); lx = e.clientX; ly = e.clientY; lt = now;
       look(dx, dy);
-    });
-    const up = () => {
-      if (!down) return;
-      if (performance.now() - lt > 80) vx = vy = 0; // held still before release: no coast
-      down = false;
+    }, true);
+    const up = e => {
+      if (!pending) return;
+      block(e);
+      pending = false;
       screen.classList.remove('dragging');
-      const coast = () => {               // momentum after release
+      if (!dragging) { walkToward(e.clientX); return; }   // a click walks
+      dragging = false;
+      if (performance.now() - lt > 80) vx = vy = 0;      // held still: no coast
+      const coast = () => {
         vx *= 0.86; vy *= 0.86;
         if (Math.abs(vx) + Math.abs(vy) < 0.01) return;
         look(vx * 16, vy * 16);
@@ -269,8 +313,10 @@ const Live = (() => {
       };
       raf = requestAnimationFrame(coast);
     };
-    screen.addEventListener('pointerup', up);
-    screen.addEventListener('pointercancel', up);
+    screen.addEventListener('pointerup', up, true);
+    screen.addEventListener('pointercancel', up, true);
+    ['mousedown', 'mousemove', 'mouseup', 'click', 'dblclick', 'wheel', 'touchstart', 'touchmove', 'touchend'].forEach(t =>
+      screen.addEventListener(t, e => { if (!isUI(e.target) && (pano || fallbackLook)) e.stopPropagation(); }, { capture: true, passive: t.startsWith('touch') || t === 'wheel' }));
   }
 
   // ---------- overhearing + captions ----------
