@@ -7,9 +7,9 @@ A history app for Singapore. You walk through a place and see and hear what it w
 
 v0.1 is a **pitch demo on a laptop**. The walk is simulated with Google Street View. Two scenes, one trail:
 1. **Merdeka at the Padang**, 31 Aug 1963 (`padang-1963`)
-2. **The Last Stand at Bukit Panjang**, Feb 1942 (`bukit-panjang-1942`)
+2. **The Last Stand at Pasir Panjang**, Feb 1942 (`pasir-panjang-1942`), at Bukit Chandu
 
-Flow: Loading → Permissions → simulated walk on the map → Go live → Padang → Trails → Bukit Panjang (content note first) → feedback.
+Flow: Loading → Permissions → simulated walk on the map → Go live → Padang → Trails → Pasir Panjang (content note first) → feedback.
 
 ## Hard rules (guardrails)
 1. **Gemini isolation.** All Gemini SDK calls, prompts and `GEMINI_API_KEY` references live ONLY in `services/gemini_service.py`. Pydantic models live in `schemas.py`. Scripts (e.g. `scripts/generate_assets.py`) must call `gemini_service` functions, never the SDK. `tests/test_app.py::test_gemini_isolation` enforces this.
@@ -23,7 +23,7 @@ Flow: Loading → Permissions → simulated walk on the map → Go live → Pada
 9. **Never write Lee Kuan Yew's words.** The 1963 speech captions come word for word from a verified public source (National Archives of Singapore), checked by a human. Never generate, paraphrase or "reconstruct" them.
 9a. **Real people's voices.** Never imitate or clone a real person's voice. A *generic* prebuilt TTS voice reading a verified transcript is allowed ONLY when disclosed: set the scene's `audio_note` (shown as an "AI voice" badge and "Recorded words · AI voice" on the captions). Never label synthetic audio `recorded`. Decision by the maintainer, 5 Dec 2026: the Padang `speech.wav` stays as a disclosed AI reading. Don't add new audio of real people without asking.
 10. **Label everything.** Every caption and voice is `recorded` (real words), `reconstructed` (based on sources) or `imagined` (plausible chatter). Keep these honest.
-11. **Respectful war content.** Bukit Panjang: no gore, no slurs, keep the content note.
+11. **Respectful war content.** Pasir Panjang: no gore, no slurs, keep the content note.
 
 ## Decisions already made (don't revisit without asking)
 | Decision | Why |
@@ -60,7 +60,7 @@ Figure placement: `bearing_deg` (0 = north, clockwise) and `distance_m` from the
 ## Placeholders to replace (priority order)
 1. **Overheard dialogue → pre-generated JSON.** Generate the lines once via `gemini_service.get_dialogue` and commit them (e.g. `static/assets/<scene>/dialogue.json`, or into `data/scenes.json`). The demo must not depend on a live call.
 2. **Voices → Gemini TTS.** Add `synthesize_voice(text, voice) -> Optional[bytes]` to `gemini_service.py` (mock returns `None`). Generate one audio file per line into `static/assets/<scene>/voices/`. Then change `static/js/audio.js` / `scene.js` to play those files from each group's position (Web Audio `PannerNode`), keeping `Sound.say()` as the fallback.
-3. **Bukit Panjang narration → TTS**, labelled `reconstructed`.
+3. **Pasir Panjang narration → TTS**, labelled `reconstructed`. The old narration.wav was deleted when the scene moved from Bukit Panjang (it named the wrong place); regenerate it from the new captions.
 4. **360° "Then" backgrounds.** `generate_dome_image()` exists. Add a dome to the A-Frame scene that fades in as the timeline moves toward the scene's year. The Street View "Now" layer stays.
 5. **1963 speech transcript.** Find the public NAS source and give it to the human to check. Insert it word for word into `captions.speech` in `data/scenes.json` with `t` timings. Never invent text.
 6. Ambient audio: Gemini can't make sound effects. Use CC0 recordings (credit them in README) or Lyria on Vertex AI for music. `audio.js` currently synthesises ambience.

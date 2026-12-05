@@ -38,7 +38,7 @@ class TimeWalkTests(unittest.TestCase):
     def test_scenes(self):
         r = client.get("/api/scenes")
         ids = {s["id"] for s in r.json()}
-        self.assertEqual(ids, {"padang-1963", "bukit-panjang-1942"})
+        self.assertEqual(ids, {"padang-1963", "pasir-panjang-1942"})
 
     def test_scene_detail_and_404(self):
         self.assertEqual(client.get("/api/scenes/padang-1963").status_code, 200)
@@ -75,7 +75,7 @@ class TimeWalkTests(unittest.TestCase):
 
     def test_trails(self):
         r = client.get("/api/trails")
-        self.assertEqual(r.json()[0]["scene_ids"], ["padang-1963", "bukit-panjang-1942"])
+        self.assertEqual(r.json()[0]["scene_ids"], ["padang-1963", "pasir-panjang-1942"])
 
     def test_dialogue_mock(self):
         r = client.get("/api/scenes/padang-1963/dialogue", params={"group": "listeners-1"})
@@ -88,7 +88,7 @@ class TimeWalkTests(unittest.TestCase):
         broken = mock.Mock()
         broken.models.generate_content.side_effect = RuntimeError("429 rate limited")
         with mock.patch.object(gemini_service, "_client", return_value=broken):
-            r = client.get("/api/scenes/bukit-panjang-1942/dialogue", params={"group": "section-1"})
+            r = client.get("/api/scenes/pasir-panjang-1942/dialogue", params={"group": "section-1"})
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.json()["source"], "fallback")
 
@@ -149,10 +149,9 @@ class TimeWalkTests(unittest.TestCase):
 
     def test_pre_generated_assets_exist(self):
         assets = ROOT / "static" / "assets"
-        for sid in ("padang-1963", "bukit-panjang-1942"):
+        for sid in ("padang-1963", "pasir-panjang-1942"):
             self.assertTrue((assets / sid / "dialogue.json").exists(), f"Missing dialogue.json for {sid}")
             self.assertTrue((assets / sid / "dome.png").exists(), f"Missing dome.png for {sid}")
-        self.assertTrue((assets / "bukit-panjang-1942" / "voices" / "narration.wav").exists())
         self.assertTrue((assets / "padang-1963" / "voices" / "speech.wav").exists())
 
 

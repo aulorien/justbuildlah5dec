@@ -10,7 +10,7 @@ Built for **JustBuildLah** (Singapore). Runs on **Google Cloud Run**.
 | Scene | Era | What you get |
 |---|---|---|
 | Merdeka at the Padang | 31 Aug 1963 | Crowd, stage, speech captions (transcript pending from National Archives of Singapore) |
-| The Last Stand at Bukit Panjang | Feb 1942 | Soldiers dug in on the road to Bukit Timah, battlefield ambience, content note |
+| The Last Stand at Pasir Panjang | Feb 1942 | Malay Regiment soldiers dug in on the ridge at Bukit Chandu, battlefield ambience, content note |
 
 Every voice and caption carries a label: **Recorded** (real words), **Reconstructed** (based on sources) or **Imagined** (what people might have said).
 

@@ -15,7 +15,7 @@ from services import gemini_service, scene_service  # noqa: E402
 
 PROMPTS = {
     "padang-1963": "Equirectangular 360 photo, Padang Singapore 31 August 1963, City Hall steps, dense crowd, flags, black and white archival look",
-    "bukit-panjang-1942": "Equirectangular 360 photo, Bukit Panjang Singapore February 1942, hillside scrub and rubber trees, dirt road, distant smoke, archival look",
+    "pasir-panjang-1942": "Equirectangular 360 photo, Bukit Chandu ridge at Pasir Panjang Singapore February 1942, jungle-covered hill, sea in the distance, distant smoke, archival look",
 }
 
 
@@ -61,7 +61,7 @@ for scene in scene_service.scenes():
     )
     print(f"wrote {dlg_out.relative_to(ROOT)}")
 
-    # 3. Narration TTS for reconstructed captions (e.g. Bukit Panjang)
+    # 3. Narration TTS for reconstructed captions (e.g. Pasir Panjang)
     if scene.caption_label == "reconstructed" and scene.captions:
         first_track = next(iter(scene.captions.values()))
         full_text = " ".join(c.text for c in first_track)

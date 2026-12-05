@@ -225,90 +225,90 @@
       "audio_note": "AI voice reading of the transcript, not a recording of Lee Kuan Yew"
     },
     {
-      "id": "bukit-panjang-1942",
-      "title": "The Last Stand at Bukit Panjang",
+      "id": "pasir-panjang-1942",
+      "title": "The Last Stand at Pasir Panjang",
       "era": "February 1942",
-      "summary": "Allied soldiers dig in on high ground along the road south to Bukit Timah, waiting for the Japanese advance.",
+      "summary": "On the ridge at Bukit Chandu, soldiers of the Malay Regiment dig in against the Japanese advance along Pasir Panjang, outnumbered and short of ammunition.",
       "location": {
-        "lat": 1.3786,
-        "lng": 103.7637,
+        "lat": 1.2794,
+        "lng": 103.7914,
         "radius_m": 250,
-        "heading_deg": 0,
-        "pano_lat": 1.378,
-        "pano_lng": 103.7642
+        "heading_deg": 250,
+        "pano_lat": 1.2794,
+        "pano_lng": 103.7914
       },
-      "content_note": "This scene depicts soldiers preparing for battle in February 1942. There is no graphic violence, but it includes the sounds of war.",
+      "content_note": "This scene depicts soldiers preparing for battle at Pasir Panjang in February 1942. There is no graphic violence, but it includes the sounds of war.",
       "ambience": "battlefield",
       "tint": "#5a5a40",
       "figures": [
         {
           "id": "s1",
           "kind": "prone",
-          "bearing_deg": 350,
+          "bearing_deg": 240,
           "distance_m": 4,
-          "rot_y": 0,
+          "rot_y": 250,
           "group": "section-1",
           "color": "#6b6a45"
         },
         {
           "id": "s2",
           "kind": "prone",
-          "bearing_deg": 10,
+          "bearing_deg": 260,
           "distance_m": 4.5,
-          "rot_y": 0,
+          "rot_y": 250,
           "group": "section-1",
           "color": "#6b6a45"
         },
         {
           "id": "s3",
           "kind": "crouching",
-          "bearing_deg": 40,
+          "bearing_deg": 290,
           "distance_m": 6,
-          "rot_y": 0,
+          "rot_y": 250,
           "group": "section-2",
           "color": "#5f5e3e"
         },
         {
           "id": "s4",
           "kind": "crouching",
-          "bearing_deg": 48,
+          "bearing_deg": 298,
           "distance_m": 6.4,
-          "rot_y": 0,
+          "rot_y": 250,
           "group": "section-2",
           "color": "#6b6a45"
         },
         {
           "id": "s5",
           "kind": "crouching",
-          "bearing_deg": 200,
+          "bearing_deg": 90,
           "distance_m": 3.5,
-          "rot_y": 180,
+          "rot_y": 70,
           "group": "section-3",
           "color": "#6b6a45"
         },
         {
           "id": "s6",
           "kind": "standing",
-          "bearing_deg": 210,
+          "bearing_deg": 100,
           "distance_m": 4,
-          "rot_y": 180,
+          "rot_y": 70,
           "group": "section-3",
           "color": "#5f5e3e"
         },
         {
           "id": "s7",
           "kind": "prone",
-          "bearing_deg": 330,
+          "bearing_deg": 220,
           "distance_m": 9,
-          "rot_y": 0,
+          "rot_y": 250,
           "color": "#5f5e3e"
         },
         {
           "id": "s8",
           "kind": "prone",
-          "bearing_deg": 25,
+          "bearing_deg": 275,
           "distance_m": 10,
-          "rot_y": 0,
+          "rot_y": 250,
           "color": "#6b6a45"
         }
       ],
@@ -316,21 +316,21 @@
         {
           "id": "section-1",
           "label": "imagined",
-          "bearing_deg": 0,
+          "bearing_deg": 250,
           "distance_m": 4,
           "group": "section-1"
         },
         {
           "id": "section-2",
           "label": "imagined",
-          "bearing_deg": 44,
+          "bearing_deg": 294,
           "distance_m": 6,
           "group": "section-2"
         },
         {
           "id": "section-3",
           "label": "imagined",
-          "bearing_deg": 205,
+          "bearing_deg": 95,
           "distance_m": 4,
           "group": "section-3"
         }
@@ -339,20 +339,20 @@
         "narration": [
           {
             "t": 0,
-            "text": "February 1942. The Japanese have crossed the Johor Strait."
+            "text": "13 February 1942. Japanese troops push east along the Pasir Panjang ridge."
           },
           {
             "t": 6,
-            "text": "Allied troops hold the high ground along the road to Bukit Timah, trying to slow the advance."
+            "text": "The Malay Regiment holds the high ground at Bukit Chandu, outnumbered and running short of ammunition."
           },
           {
-            "t": 13,
-            "text": "Within days, Singapore will surrender."
+            "t": 14,
+            "text": "They hold for two days. Within a day of their last stand, Singapore will surrender."
           }
         ]
       },
       "caption_label": "reconstructed",
-      "caption_source": "Narration based on public accounts of the Battle of Singapore (NLB Infopedia)",
+      "caption_source": "Narration based on public accounts of the Battle of Pasir Panjang (NLB Infopedia; Reflections at Bukit Chandu)",
       "timeline": [
         {
           "year": "1942",
@@ -363,8 +363,8 @@
           "label": "Liberation"
         },
         {
-          "year": "1999",
-          "label": "LRT opens"
+          "year": "2002",
+          "label": "Reflections at Bukit Chandu opens"
         },
         {
           "year": "Today",
@@ -380,7 +380,7 @@
       "description": "Two moments, twenty-one years apart: the fall of Singapore and the declaration of independence from Britain.",
       "scene_ids": [
         "padang-1963",
-        "bukit-panjang-1942"
+        "pasir-panjang-1942"
       ]
     }
   ]

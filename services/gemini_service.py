@@ -63,17 +63,17 @@ MOCK_DIALOGUE: Dict[Tuple[str, str], list] = {
         ("Friend", "Everyone hungry for history today."),
         ("Hawker", "History also must eat, what."),
     ],
-    ("bukit-panjang-1942", "section-1"): [
+    ("pasir-panjang-1942", "section-1"): [
         ("Private", "Hear that? Closer than this morning."),
         ("Corporal", "Keep your head down and your eyes on the road."),
         ("Private", "They said Singapore would never fall."),
     ],
-    ("bukit-panjang-1942", "section-2"): [
+    ("pasir-panjang-1942", "section-2"): [
         ("Gunner", "How many rounds left?"),
         ("Loader", "Enough for one good go. Maybe two."),
         ("Gunner", "Then we make the first one count."),
     ],
-    ("bukit-panjang-1942", "section-3"): [
+    ("pasir-panjang-1942", "section-3"): [
         ("Sergeant", "Write your letter now, son. Give it to me."),
         ("Private", "I don't know what to say to her."),
         ("Sergeant", "Tell her you were brave. You are."),
@@ -87,12 +87,12 @@ MOCK_ANSWERS = {
         "merger with Malaysia on 16 September 1963. The Padang, facing City "
         "Hall, was the city's main stage for public rallies."
     ),
-    "bukit-panjang-1942": (
-        "In February 1942 Japanese forces pushed south from the Kranji and "
-        "Choa Chu Kang areas toward Bukit Timah. Allied troops, including "
-        "Australian, Indian and British units and local volunteers, fought "
-        "delaying actions around Bukit Panjang before Singapore surrendered "
-        "on 15 February 1942."
+    "pasir-panjang-1942": (
+        "On 13 and 14 February 1942 the 1st and 2nd Battalions of the Malay "
+        "Regiment, with British and Australian units, defended the Pasir Panjang "
+        "ridge against the Japanese 18th Division. C Company, led by Second "
+        "Lieutenant Adnan Saidi, made a last stand at Bukit Chandu. Singapore "
+        "surrendered on 15 February 1942."
     ),
 }
 MOCK_SOURCES = ["National Archives of Singapore", "National Library Board Infopedia"]
