@@ -1,11 +1,14 @@
 """The ONLY module that talks to Gemini.
 
 Every public function returns a valid schema object. Without GEMINI_API_KEY,
-or when a live call fails, it returns deterministic mock content so the app
-works end-to-end. Results are cached in memory per (function, args).
+or when a live call fails, it returns committed static assets or deterministic
+mock content so the app works end-to-end. Results are cached in memory per
+(function, args).
 """
+import json
 import logging
 import os
+from pathlib import Path
 from typing import Dict, Optional, Tuple
 
 from schemas import AskResponse, DialogueLine, DialogueSet
@@ -13,6 +16,7 @@ from schemas import AskResponse, DialogueLine, DialogueSet
 log = logging.getLogger("timewalk.gemini")
 
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
+STATIC_ASSETS = Path(__file__).resolve().parent.parent / "static" / "assets"
 _cache: Dict[Tuple, object] = {}
 _client_obj = None
 
@@ -94,7 +98,32 @@ MOCK_ANSWERS = {
 MOCK_SOURCES = ["National Archives of Singapore", "National Library Board Infopedia"]
 
 
+def _load_static_dialogue(scene_id: str, group_id: str, source: str) -> Optional[DialogueSet]:
+    path = STATIC_ASSETS / scene_id / "dialogue.json"
+    if not path.exists():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        lines = payload.get("groups", {}).get(group_id)
+        if not lines:
+            return None
+        return DialogueSet(
+            scene_id=scene_id,
+            group_id=group_id,
+            label=payload.get("label", "imagined"),
+            lines=[DialogueLine(**line) for line in lines],
+            source=source,
+        )
+    except Exception as exc:
+        log.warning("Failed reading %s: %s", path, exc)
+        return None
+
+
 def _mock_dialogue(scene_id: str, group_id: str, source: str) -> DialogueSet:
+    if source == "mock":
+        static_set = _load_static_dialogue(scene_id, group_id, source="mock")
+        if static_set is not None:
+            return static_set
     raw = MOCK_DIALOGUE.get((scene_id, group_id)) or [
         ("Passer-by", "Did you hear? Something is happening today."),
         ("Friend", "Come, let's go and see."),
@@ -130,8 +159,6 @@ def get_dialogue(scene_id: str, group_id: str, context: str = "") -> DialogueSet
                 contents=prompt,
                 config={"response_mime_type": "application/json"},
             )
-            import json
-
             data = json.loads(resp.text)
             result = DialogueSet(
                 scene_id=scene_id,
@@ -180,6 +207,49 @@ def ask_the_past(scene_id: str, question: str, context: str = "") -> AskResponse
             result = AskResponse(scene_id=scene_id, answer=mock, sources=MOCK_SOURCES, source="fallback")
     _cache[key] = result
     return result
+
+
+def synthesize_voice(text: str, voice: str = "Kore") -> Optional[bytes]:
+    """Generate spoken audio (WAV/PCM bytes) via Gemini TTS; None in mock mode."""
+    key = ("tts", voice, text)
+    if key in _cache:
+        return _cache[key]  # type: ignore[return-value]
+    client = _client()
+    if client is None:
+        return None
+    try:
+        try:
+            from google.genai import types
+
+            cfg = types.GenerateContentConfig(
+                response_modalities=["AUDIO"],
+                speech_config=types.SpeechConfig(
+                    voice_config=types.VoiceConfig(
+                        prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice)
+                    )
+                ),
+            )
+        except ImportError:
+            cfg = {
+                "response_modalities": ["AUDIO"],
+                "speech_config": {
+                    "voice_config": {"prebuilt_voice_config": {"voice_name": voice}}
+                },
+            }
+
+        resp = client.models.generate_content(
+            model=os.getenv("GEMINI_TTS_MODEL", "gemini-2.5-flash-tts"),
+            contents=text,
+            config=cfg,
+        )
+        for part in resp.candidates[0].content.parts:
+            if getattr(part, "inline_data", None):
+                data = part.inline_data.data
+                _cache[key] = data
+                return data
+    except Exception as exc:
+        log.warning("synthesize_voice failed: %s", exc)
+    return None
 
 
 def generate_dome_image(prompt: str) -> Optional[bytes]:

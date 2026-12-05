@@ -1,0 +1,21 @@
+{
+  "scene_id": "bukit-panjang-1942",
+  "label": "imagined",
+  "groups": {
+    "section-1": [
+      {"speaker": "Private", "text": "Hear that? Closer than this morning."},
+      {"speaker": "Corporal", "text": "Keep your head down and your eyes on the road."},
+      {"speaker": "Private", "text": "They said Singapore would never fall."}
+    ],
+    "section-2": [
+      {"speaker": "Gunner", "text": "How many rounds left?"},
+      {"speaker": "Loader", "text": "Enough for one good go. Maybe two."},
+      {"speaker": "Gunner", "text": "Then we make the first one count."}
+    ],
+    "section-3": [
+      {"speaker": "Sergeant", "text": "Write your letter now, son. Give it to me."},
+      {"speaker": "Private", "text": "I don't know what to say to her."},
+      {"speaker": "Sergeant", "text": "Tell her you were brave. You are."}
+    ]
+  }
+}

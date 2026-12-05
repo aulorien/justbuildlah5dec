@@ -82,6 +82,11 @@ const Live = (() => {
 
   function buildWorld() {
     worldEl.innerHTML = '';
+    const dome = document.createElement('a-sky');
+    dome.id = 'tw-then-dome';
+    dome.setAttribute('radius', '450');
+    dome.setAttribute('material', `src: /assets/${scene.id}/dome.png; shader: flat; transparent: true; opacity: ${thenAmount * 0.85}; fog: false; side: back`);
+    worldEl.appendChild(dome);
     const military = scene.ambience === 'battlefield';
     const speaker = scene.figures.find(f => f.kind === 'speaker');
     const sp = speaker ? posFrom(speaker.bearing_deg, speaker.distance_m) : null;
@@ -111,6 +116,7 @@ const Live = (() => {
       const m = metersFromOrigin(latLng.lat, latLng.lng);
       o.position.set(m.x, EYE, m.z);
     }
+    if (Sound.setListener) Sound.setListener(o.position.x, o.position.y, o.position.z, heading);
     const hfov = 180 / Math.pow(2, zoom ?? 1);
     const aspect = window.innerWidth / window.innerHeight;
     const vfov = 2 * Math.atan(Math.tan((hfov * D2R) / 2) / aspect) / D2R;
@@ -267,19 +273,22 @@ const Live = (() => {
     clearInterval(bubbleTimer);
     const box = document.getElementById('overheard');
     const txt = document.getElementById('overheard-text');
+    const srcObj = sources.find(s => s.group === group);
+    const groupPos = srcObj ? srcObj.pos : { x: 0, z: -4 };
     getDialogue(group).then(d => {
       if (activeGroup !== group) return;
       let i = 0;
       const next = () => {
         if (!playing) return;
-        const line = d.lines[i % d.lines.length];
+        const idx = i % d.lines.length;
+        const line = d.lines[idx];
         txt.textContent = line.speaker ? `${line.speaker}: “${line.text}”` : line.text;
         box.classList.toggle('hidden', !settings.captions);
-        Sound.say(line.text, line.speaker);
+        Sound.playAt(`/assets/${scene.id}/voices/${group}_${idx}.wav`, groupPos, line.text, line.speaker);
         i++;
       };
       next();
-      bubbleTimer = setInterval(next, 3600);
+      bubbleTimer = setInterval(next, 4200);
     });
   }
 
@@ -305,7 +314,7 @@ const Live = (() => {
     activeGroup = null;
     clearInterval(bubbleTimer);
     document.getElementById('overheard').classList.add('hidden');
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (Sound.stopVoices) Sound.stopVoices();
   }
 
   // ---------- scene timeline (play / pause / seek) ----------
@@ -321,6 +330,11 @@ const Live = (() => {
     elapsed = 0; playing = true; lastClock = performance.now();
     clockTimer = setInterval(clock, 200);
     setPlaying(true);
+    if (Sound.playNarration) {
+      const trackKey = Object.keys(scene.captions || {})[0];
+      if (trackKey === 'speech') Sound.playNarration(`/assets/${scene.id}/voices/speech.wav`);
+      else if (scene.caption_label === 'reconstructed') Sound.playNarration(`/assets/${scene.id}/voices/narration.wav`);
+    }
     clock();
   }
 
@@ -362,8 +376,11 @@ const Live = (() => {
     document.getElementById('ascene').style.filter = fallbackLook ? filter : 'none';
     document.getElementById('grain').style.opacity = 0.35 * v;
     document.getElementById('vignette').style.opacity = v;
+    const domeEl = document.getElementById('tw-then-dome');
+    if (domeEl) domeEl.setAttribute('material', 'opacity', v <= 0.03 ? 0 : Math.min(0.85, v * 0.85));
     worldEl.object3D.traverse(o => {
       if (!o.material) return;
+      if (domeEl && o === domeEl.getObject3D('mesh')) return;
       if (o.userData.baseOpacity === undefined) o.userData.baseOpacity = o.material.opacity;
       o.material.transparent = true;
       o.material.opacity = o.userData.baseOpacity * Math.min(1, v * 1.25);
@@ -397,6 +414,7 @@ const Live = (() => {
     },
     close() {
       clearInterval(tickTimer); clearInterval(clockTimer); leaveGroup();
+      if (Sound.stopNarration) Sound.stopNarration();
       document.getElementById('captions').classList.add('hidden');
     },
     setThen,

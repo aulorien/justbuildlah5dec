@@ -126,5 +126,27 @@ class TimeWalkTests(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
+
+    def test_synthesize_voice_mock_returns_none(self):
+        self.assertIsNone(gemini_service.synthesize_voice("Hello Singapore"))
+
+    def test_synthesize_voice_live_success(self):
+        part = mock.Mock(inline_data=mock.Mock(data=b"RIFFWAVEBYTES"))
+        resp = mock.Mock(candidates=[mock.Mock(content=mock.Mock(parts=[part]))])
+        fake = mock.Mock()
+        fake.models.generate_content.return_value = resp
+        with mock.patch.object(gemini_service, "_client", return_value=fake):
+            out = gemini_service.synthesize_voice("Test line", voice="Puck")
+        self.assertEqual(out, b"RIFFWAVEBYTES")
+
+    def test_pre_generated_assets_exist(self):
+        assets = ROOT / "static" / "assets"
+        for sid in ("padang-1963", "bukit-panjang-1942"):
+            self.assertTrue((assets / sid / "dialogue.json").exists(), f"Missing dialogue.json for {sid}")
+            self.assertTrue((assets / sid / "dome.png").exists(), f"Missing dome.png for {sid}")
+        self.assertTrue((assets / "bukit-panjang-1942" / "voices" / "narration.wav").exists())
+        self.assertTrue((assets / "padang-1963" / "voices" / "speech.wav").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

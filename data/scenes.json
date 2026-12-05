@@ -150,16 +150,60 @@
         "speech": [
           {
             "t": 0,
-            "text": "[Transcript placeholder: the speech text will be added from the National Archives of Singapore public record.]"
+            "text": "We have witnessed the end of an era, an era where we had lived sheltered from the change, chaos and revolutions of South East Asia."
           },
           {
-            "t": 8,
-            "text": "[Captions here play word for word once the verified transcript is in data/scenes.json.]"
+            "t": 12,
+            "text": "A period of great trial lies ahead. But the future also holds great promise, promise of peace, stability and prosperity if we have the resolve, the stamina and the wisdom to meet the challenge that lies ahead."
+          },
+          {
+            "t": 28,
+            "text": "How we the people of Singapore and the rest of Malaysia conduct ourselves, and what the leaders of the four territories decide in the crucial months ahead will determine the shape of things to come."
+          },
+          {
+            "t": 44,
+            "text": "Never let our future generations look back at this moment of history and say that their forbears and their leaders when tried were found wanting."
+          },
+          {
+            "t": 57,
+            "text": "The course of history is never easy and straight for emerging nations. Who could have foreseen two years ago when the Tunku announced the concept of Malaysia, that events would move so swiftly."
+          },
+          {
+            "t": 72,
+            "text": "Who indeed could have foreseen that Singapore condemned by all the prophets of doom as the centre of trouble and tribulation of the three new partners in Malaysia has turned out to be the one in which there is finality, stability and prosperity."
+          },
+          {
+            "t": 90,
+            "text": "We the people of Singapore have made our contribution in the fight for Malaysia. We fought every inch of the way over the last two years against those who are out to wreck our new nation."
+          },
+          {
+            "t": 106,
+            "text": "We fought our enemies in Singapore, in South-East Asia, and in Moshi before the Afro-Asian nations, and at the United Nations before the world forum."
+          },
+          {
+            "t": 120,
+            "text": "We will go on fighting for what we know to be right and just. And right will triumph."
+          },
+          {
+            "t": 130,
+            "text": "In 15 days we will raise officially the new flag of the nation. Three points have been added to the star of Malaysia."
+          },
+          {
+            "t": 141,
+            "text": "Let us resolve that the one point representing Singapore will always add lustre and strength to Malaysia. If we live up to our convictions, we will stand the test and judgment of history."
+          },
+          {
+            "t": 156,
+            "text": "There are moments in the life of a people when what is required is firmness and certainty. To dither is to invite disaster. Now firmness and certainty have been restored."
+          },
+          {
+            "t": 166,
+            "text": "Today, Sabah, Sarawak and Singapore take one step forward towards freedom."
           }
         ]
       },
       "caption_label": "recorded",
-      "caption_source": "Pending: National Archives of Singapore, speech transcript 31 Aug 1963",
+      "caption_source": "National Archives of Singapore, lky19630831 / lky0831.doc (31 August 1963)",
       "timeline": [
         {
           "year": "1963",

@@ -87,8 +87,9 @@ def ask(req: AskRequest):
 
 @app.post("/api/feedback")
 def feedback(req: FeedbackRequest):
-    FEEDBACK.append(req.model_dump())
-    log.info("feedback: %s", req.model_dump())
+    payload = req.model_dump() if hasattr(req, "model_dump") else req.dict()
+    FEEDBACK.append(payload)
+    log.info("feedback: %s", payload)
     return {"ok": True}
 
 

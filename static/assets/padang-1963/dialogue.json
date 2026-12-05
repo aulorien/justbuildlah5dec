@@ -1,0 +1,21 @@
+{
+  "scene_id": "padang-1963",
+  "label": "imagined",
+  "groups": {
+    "listeners-1": [
+      {"speaker": "Clerk", "text": "My boss let us go early. Said today we must see this ourselves."},
+      {"speaker": "Wife", "text": "So many people. I cannot even see the steps from here."},
+      {"speaker": "Clerk", "text": "Doesn't matter. We hear him, enough already."}
+    ],
+    "listeners-2": [
+      {"speaker": "Student", "text": "Merdeka means we decide for ourselves now, right?"},
+      {"speaker": "Uncle", "text": "Means the British don't decide. Who decides, we see lah."},
+      {"speaker": "Student", "text": "My father says he never thought he'd live to see this."}
+    ],
+    "listeners-3": [
+      {"speaker": "Hawker", "text": "Sold out all my kacang puteh before noon."},
+      {"speaker": "Friend", "text": "Everyone hungry for history today."},
+      {"speaker": "Hawker", "text": "History also must eat, what."}
+    ]
+  }
+}
