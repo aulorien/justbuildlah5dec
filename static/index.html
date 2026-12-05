@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0b0b0c" />
+  <title>TimeWalk</title>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="bg-black text-white">
+
+  <!-- 1. Loading -->
+  <section id="screen-loading" class="screen active flex flex-col items-center justify-center">
+    <div class="logo-mark"></div>
+    <h1 class="mt-6 text-3xl font-semibold tracking-tight">TimeWalk</h1>
+    <p class="mt-2 text-sm text-white/60">Walk through Singapore's past</p>
+    <div class="loader mt-10"></div>
+  </section>
+
+  <!-- 2. Permissions -->
+  <section id="screen-permissions" class="screen flex flex-col justify-end p-6 pb-10">
+    <div class="perm-hero"></div>
+    <h2 class="text-2xl font-semibold">History, where it happened</h2>
+    <p class="mt-2 text-white/70 text-[15px] leading-relaxed">TimeWalk uses your location to find history nearby, and your camera to show it around you.</p>
+    <ul class="mt-6 space-y-3 text-[15px]">
+      <li class="perm-row"><span class="perm-ico">📍</span> Location, to find scenes near you</li>
+      <li class="perm-row"><span class="perm-ico">📷</span> Camera, to place the past in your view</li>
+      <li class="perm-row"><span class="perm-ico">🎙️</span> Microphone, only when you record</li>
+    </ul>
+    <button id="btn-start" class="btn-primary mt-8">Start walking</button>
+    <p class="mt-3 text-center text-xs text-white/40">Demo mode: your walk is simulated with Google Street View.</p>
+  </section>
+
+  <!-- 3. Locating -->
+  <section id="screen-locating" class="screen">
+    <div id="map" class="absolute inset-0"></div>
+    <div class="absolute top-0 inset-x-0 p-4 pt-[max(16px,env(safe-area-inset-top))]">
+      <div class="chip-dark inline-flex items-center gap-2"><span class="dot-live"></span><span id="loc-status">Finding you…</span></div>
+    </div>
+    <div class="sheet absolute bottom-0 inset-x-0">
+      <p class="text-xs uppercase tracking-widest text-white/50" id="loc-era"></p>
+      <h3 class="text-xl font-semibold mt-1" id="loc-title">Looking for history nearby</h3>
+      <p class="mt-1 text-white/70 text-sm" id="loc-hint">Hold on…</p>
+      <div class="mt-4 flex items-center gap-3">
+        <div id="loc-arrow" class="arrow">↑</div>
+        <div class="text-3xl font-semibold tabular-nums" id="loc-distance">–</div>
+      </div>
+      <button id="btn-golive" class="btn-primary mt-5" disabled>Go live</button>
+    </div>
+  </section>
+
+  <!-- 4. Live -->
+  <section id="screen-live" class="screen">
+    <div id="pano" class="absolute inset-0"></div>
+    <div id="pano-fallback" class="absolute inset-0 hidden"></div>
+    <a-scene id="ascene" embedded vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" renderer="alpha: true; antialias: true; colorManagement: true"
+             loading-screen="enabled: false" device-orientation-permission-ui="enabled: false" background="transparent: true">
+      <a-entity id="cam" camera="fov: 70; near: 0.1" position="0 2 0"></a-entity>
+      <a-entity light="type: hemisphere; color: #fff2d6; groundColor: #3a3226; intensity: 1.1"></a-entity>
+      <a-entity light="type: directional; color: #ffe2b0; intensity: 0.8" position="-3 6 2"></a-entity>
+      <a-entity id="world"></a-entity>
+    </a-scene>
+    <div id="grain" class="grain"></div>
+    <div id="vignette" class="vignette"></div>
+    <div id="fade" class="fade-cover"></div>
+
+    <!-- top bar -->
+    <div class="absolute top-0 inset-x-0 p-4 pt-[max(16px,env(safe-area-inset-top))] flex items-start justify-between pointer-events-none">
+      <div class="pointer-events-auto">
+        <p class="text-[11px] uppercase tracking-widest text-white/70" id="live-era"></p>
+        <h3 class="text-lg font-semibold leading-tight drop" id="live-title"></h3>
+        <div id="badges" class="mt-2 flex gap-1.5"></div>
+      </div>
+      <div class="flex gap-2 pointer-events-auto">
+        <button id="btn-replay" class="icon-btn" aria-label="Replay scene" title="Replay scene">↺</button>
+        <button id="btn-settings" class="icon-btn" aria-label="Settings">⚙︎</button>
+        <button id="btn-exit" class="icon-btn" aria-label="Exit">✕</button>
+      </div>
+    </div>
+
+    <!-- overheard bubble + captions -->
+    <div id="overheard" class="overheard hidden">
+      <div class="flex items-center gap-2"><span class="badge badge-imagined">Imagined</span><span class="text-xs text-white/60">Overheard</span></div>
+      <p id="overheard-text" class="mt-1 text-[15px] leading-snug"></p>
+    </div>
+    <div id="captions" class="captions hidden">
+      <span id="caption-badge" class="badge"></span>
+      <p id="caption-text" class="mt-1"></p>
+    </div>
+    <div id="look-hint" class="look-hint">Drag to look around · Click the arrows on the ground to walk</div>
+
+    <!-- bottom controls (camera-app layout) -->
+    <div class="absolute bottom-0 inset-x-0 pb-[max(20px,env(safe-area-inset-bottom))] px-5">
+      <div class="timeline">
+        <div id="tl-marks" class="tl-marks"></div>
+        <input id="then-now" type="range" min="0" max="100" step="0.5" value="0" aria-label="Timeline from this moment to today" />
+      </div>
+      <div class="progress-row">
+        <span id="t-elapsed" class="tabular-nums">0:00</span>
+        <input id="progress" type="range" min="0" max="1000" value="0" aria-label="Scene progress" />
+        <span id="t-total" class="tabular-nums">0:30</span>
+      </div>
+      <div class="mt-3 flex items-center justify-between">
+        <button id="btn-trails" class="side-btn" aria-label="Trails">🗺️<span>Trails</span></button>
+        <button id="btn-play" class="ctl-btn" aria-label="Play">▶</button>
+        <button id="btn-shutter" class="shutter" aria-label="Record video"><span></span></button>
+        <button id="btn-pause" class="ctl-btn active" aria-label="Pause">❚❚</button>
+        <button id="btn-ask" class="side-btn" aria-label="Ask the past">💬<span>Ask</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Trails -->
+  <section id="screen-trails" class="screen bg-[#0d0d0f] overflow-y-auto">
+    <div class="p-5 pt-[max(20px,env(safe-area-inset-top))]">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-semibold">Trails</h2>
+        <button id="btn-trails-close" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="trail-list" class="mt-5 space-y-6"></div>
+    </div>
+  </section>
+
+  <!-- sheets / modals -->
+  <div id="backdrop" class="backdrop hidden"></div>
+
+  <div id="sheet-ask" class="modal-sheet hidden">
+    <h3 class="text-lg font-semibold">Ask the past</h3>
+    <p class="text-sm text-white/60">Questions about this place and moment.</p>
+    <form id="ask-form" class="mt-3 flex gap-2">
+      <input id="ask-input" class="field flex-1" maxlength="500" placeholder="Who was here that day?" autocomplete="off" />
+      <button class="btn-small">Ask</button>
+    </form>
+    <div id="ask-answer" class="mt-4 text-[15px] leading-relaxed text-white/90"></div>
+    <div id="ask-sources" class="mt-2 text-xs text-white/50"></div>
+  </div>
+
+  <div id="sheet-settings" class="modal-sheet hidden">
+    <h3 class="text-lg font-semibold">Settings</h3>
+    <label class="set-row"><span>Voices for overheard talk</span><input type="checkbox" id="set-voices" checked /></label>
+    <label class="set-row"><span>Captions</span><input type="checkbox" id="set-captions" checked /></label>
+    <label class="set-row"><span>Ambient sound</span><input type="range" id="set-ambience" min="0" max="100" value="60" /></label>
+    <p class="mt-4 text-xs text-white/40">Signed in as Guest · v0.1 demo</p>
+  </div>
+
+  <div id="modal-note" class="modal-center hidden">
+    <h3 class="text-lg font-semibold">Before you enter</h3>
+    <p id="note-text" class="mt-2 text-white/80 text-[15px] leading-relaxed"></p>
+    <div class="mt-5 flex gap-2">
+      <button id="note-back" class="btn-ghost flex-1">Not now</button>
+      <button id="note-go" class="btn-primary flex-1">Enter</button>
+    </div>
+  </div>
+
+  <div id="modal-feedback" class="modal-center hidden">
+    <h3 class="text-lg font-semibold">How did that feel?</h3>
+    <div id="stars" class="mt-3 flex gap-2 text-3xl"></div>
+    <textarea id="fb-text" class="field mt-3 w-full h-20" maxlength="2000" placeholder="Anything we should know? (optional)"></textarea>
+    <div class="mt-4 flex gap-2">
+      <button id="fb-skip" class="btn-ghost flex-1">Skip</button>
+      <button id="fb-send" class="btn-primary flex-1">Send</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/audio.js"></script>
+  <script src="/js/scene.js"></script>
+  <script src="/js/capture.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
