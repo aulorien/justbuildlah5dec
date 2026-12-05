@@ -449,25 +449,54 @@ const Live = (() => {
   function hideHint() { const h = document.getElementById('look-hint'); if (h) h.style.opacity = 0; }
 
   // ---------- then <-> now ----------
+  // Then <-> Today.
+  // Street View mode: the 3D layer stays fully opaque inside WebGL and we fade
+  // the whole canvas with CSS opacity, and hide it at Today. Phones often
+  // render a transparent WebGL layer over Street View as black, so we never
+  // rely on in-canvas transparency there. No CSS filters on Street View
+  // either (they can also blank WebGL on mobile); a tint overlay instead.
   function setThen(v) {
     thenAmount = v;
-    const filter = `sepia(${v}) saturate(${1 - 0.45 * v}) contrast(${1 + 0.15 * v}) brightness(${1 - 0.12 * v})`;
-    document.getElementById('pano').style.filter = filter;
-    document.getElementById('pano-fallback').style.filter = filter;
-    document.getElementById('ascene').style.filter = fallbackLook ? filter : 'none';
+    const asc = document.getElementById('ascene');
+    const domeEl = document.getElementById('tw-then-dome');
+    const domeMesh = domeEl && domeEl.getObject3D('mesh');
     document.getElementById('grain').style.opacity = 0.35 * v;
     document.getElementById('vignette').style.opacity = v;
-    const domeEl = document.getElementById('tw-then-dome');
+    document.getElementById('tint').style.opacity = pano ? 0.55 * v : 0;
+    document.getElementById('pano').style.filter = 'none';
+
+    if (pano) {
+      asc.style.filter = 'none';
+      asc.style.opacity = v <= 0.03 ? 0 : Math.min(0.9, v * 1.1);
+      asc.style.visibility = v <= 0.03 ? 'hidden' : 'visible';
+      worldEl.object3D.traverse(o => {
+        if (!o.material) return;
+        if (o.userData.baseOpacity === undefined) o.userData.baseOpacity = o.material.opacity;
+        const solid = o === domeMesh || o.userData.baseOpacity >= 1;
+        o.material.transparent = !solid;
+        o.material.opacity = o === domeMesh ? 1 : o.userData.baseOpacity;
+        o.material.needsUpdate = true;
+      });
+      worldEl.object3D.visible = true;
+      return;
+    }
+
+    // Plain-backdrop mode (no Street View): fade figures inside the scene.
+    const filter = `sepia(${v}) saturate(${1 - 0.45 * v}) contrast(${1 + 0.15 * v}) brightness(${1 - 0.12 * v})`;
+    document.getElementById('pano-fallback').style.filter = filter;
+    asc.style.filter = filter;
+    asc.style.opacity = 1;
+    asc.style.visibility = 'visible';
     if (domeEl) domeEl.setAttribute('material', 'opacity', v <= 0.03 ? 0 : Math.min(0.85, v * 0.85));
     worldEl.object3D.traverse(o => {
-      if (!o.material) return;
-      if (domeEl && o === domeEl.getObject3D('mesh')) return;
+      if (!o.material || o === domeMesh) return;
       if (o.userData.baseOpacity === undefined) o.userData.baseOpacity = o.material.opacity;
       o.material.transparent = true;
       o.material.opacity = o.userData.baseOpacity * Math.min(1, v * 1.25);
     });
     worldEl.object3D.visible = v > 0.03;
   }
+
 
   return {
     async open(sceneData, mapsKey) {

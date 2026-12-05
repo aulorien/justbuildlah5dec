@@ -66,6 +66,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.9'/></svg>");
   animation: grain .5s steps(4) infinite; }
 @keyframes grain { 0%{transform:translate(0,0)} 25%{transform:translate(-2%,1%)} 50%{transform:translate(1%,-2%)} 75%{transform:translate(2%,2%)} }
+.tint { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(rgba(150,110,60,.45), rgba(110,80,40,.5)); }
 .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65)); }
 .fade-cover { position: absolute; inset: 0; background: #000; pointer-events: none; opacity: 1; transition: opacity 1.4s ease; }
 .drop { text-shadow: 0 1px 8px rgba(0,0,0,.7); }
