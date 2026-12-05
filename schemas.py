@@ -58,6 +58,7 @@ class Scene(BaseModel):
     caption_label: Label = "recorded"
     caption_source: Optional[str] = None
     timeline: List[TimelineMark] = []
+    audio_note: Optional[str] = None  # e.g. synthetic voice disclosure
 
 
 class Trail(BaseModel):

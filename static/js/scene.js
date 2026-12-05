@@ -141,6 +141,19 @@ const Live = (() => {
     if (!key) return Promise.resolve(false);
     return new Promise(resolve => {
       window.__twMaps = () => { mapsReady = true; resolve(true); };
+      // Google calls this when the key is invalid, the API isn't enabled,
+      // billing is off, or this site's address isn't an allowed referrer.
+      window.gm_authFailure = () => {
+        UI.toast(`Google Maps rejected the key for ${location.host}. Add https://${location.host}/* to the key's allowed websites. Using the simple backdrop.`, 9000);
+        console.error('Maps auth failure for', location.origin);
+        if (scene && pano) {
+          google.maps.event.clearInstanceListeners(pano);
+          pano = null;
+          document.getElementById('pano').innerHTML = '';
+          openFallback();
+          setThen(thenAmount);
+        }
+      };
       const s = document.createElement('script');
       s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async&callback=__twMaps`;
       s.async = true;
@@ -326,7 +339,8 @@ const Live = (() => {
     duration = Math.max(30, (track.length ? track[track.length - 1].t : 0) + 10);
     const badge = document.getElementById('caption-badge');
     badge.className = `badge badge-${scene.caption_label}`;
-    badge.textContent = scene.caption_label === 'recorded' ? 'Recorded · transcript' : scene.caption_label;
+    badge.textContent = scene.caption_label === 'recorded' ? (scene.audio_note ? 'Recorded words · AI voice' : 'Recorded · transcript') : scene.caption_label;
+    badge.title = scene.audio_note || '';
     elapsed = 0; playing = true; lastClock = performance.now();
     clockTimer = setInterval(clock, 200);
     setPlaying(true);

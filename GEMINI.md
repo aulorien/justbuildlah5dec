@@ -20,7 +20,8 @@ Flow: Loading → Permissions → simulated walk on the map → Go live → Pada
 6. **No `alert()`, `confirm()`, `prompt()`.** Use `UI.toast()` or the in-page modals.
 7. **No secrets in the repo.** Keys go in `.env` (git-ignored) or Cloud Run env vars / Secret Manager. `MAPS_API_KEY` is a browser key (public by design, restrict by referrer) served via `/api/config`.
 8. **Tests must pass before every commit:** `python3 -m unittest discover -s tests -v`. Add tests for new routes, with AI calls mocked.
-9. **Never write Lee Kuan Yew's words.** The 1963 speech captions must come word for word from a verified public source (National Archives of Singapore). Until then they stay as labelled placeholders. Don't generate, paraphrase or "reconstruct" them. Don't clone his voice.
+9. **Never write Lee Kuan Yew's words.** The 1963 speech captions come word for word from a verified public source (National Archives of Singapore), checked by a human. Never generate, paraphrase or "reconstruct" them.
+9a. **Real people's voices.** Never imitate or clone a real person's voice. A *generic* prebuilt TTS voice reading a verified transcript is allowed ONLY when disclosed: set the scene's `audio_note` (shown as an "AI voice" badge and "Recorded words · AI voice" on the captions). Never label synthetic audio `recorded`. Decision by the maintainer, 5 Dec 2026: the Padang `speech.wav` stays as a disclosed AI reading. Don't add new audio of real people without asking.
 10. **Label everything.** Every caption and voice is `recorded` (real words), `reconstructed` (based on sources) or `imagined` (plausible chatter). Keep these honest.
 11. **Respectful war content.** Bukit Panjang: no gore, no slurs, keep the content note.
 

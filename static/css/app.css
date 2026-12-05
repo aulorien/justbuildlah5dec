@@ -74,6 +74,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
 .badge-recorded { background: var(--recorded); }
 .badge-reconstructed { background: var(--reconstructed); }
 .badge-imagined { background: var(--imagined); }
+.badge-ai { background: #2f8f83; }
 
 .overheard { position: absolute; left: 16px; right: 16px; top: 34%; max-width: 360px; margin: 0 auto; padding: 12px 14px; border-radius: 16px;
   background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: pop .25s ease; pointer-events: none; }

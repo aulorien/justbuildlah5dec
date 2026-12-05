@@ -116,7 +116,8 @@ const App = (() => {
     $('live-era').textContent = scene.era;
     buildTimeline(scene);
     const labels = [...new Set([scene.caption_label, ...scene.audio_sources.map(a => a.label)])];
-    $('badges').innerHTML = labels.map(l => `<span class="badge badge-${l}">${l}</span>`).join('');
+    $('badges').innerHTML = labels.map(l => `<span class="badge badge-${l}">${l}</span>`).join('')
+      + (scene.audio_note ? `<span class="badge badge-ai" title="${scene.audio_note}">AI voice</span>` : '');
     Sound.ensure();
     await Live.open(scene, state.config.maps_api_key);
     Live.setThen(1);

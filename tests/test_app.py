@@ -65,6 +65,10 @@ class TimeWalkTests(unittest.TestCase):
             self.assertIn(marks[0]["year"], s["era"])      # starts at the scene, not now
             self.assertEqual(marks[-1]["year"], "Today")
 
+    def test_synthetic_speech_is_disclosed(self):
+        s = client.get("/api/scenes/padang-1963").json()
+        self.assertIn("AI voice", s["audio_note"])
+
     def test_trails(self):
         r = client.get("/api/trails")
         self.assertEqual(r.json()[0]["scene_ids"], ["padang-1963", "bukit-panjang-1942"])
