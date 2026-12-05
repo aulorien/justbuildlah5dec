@@ -168,7 +168,7 @@ const Live = (() => {
     const search = { lat: L.pano_lat ?? L.lat, lng: L.pano_lng ?? L.lng };
     return new Promise(resolve => {
       const svc = new google.maps.StreetViewService();
-      svc.getPanorama({ location: search, radius: 300, source: google.maps.StreetViewSource.OUTDOOR, preference: google.maps.StreetViewPreference.NEAREST }, (data, status) => {
+      svc.getPanorama({ location: search, radius: 300, source: google.maps.StreetViewSource.GOOGLE, preference: google.maps.StreetViewPreference.NEAREST }, (data, status) => {
         if (status !== 'OK') return resolve(false);
         const ll = data.location.latLng;
         origin = { lat: ll.lat(), lng: ll.lng() };
@@ -179,7 +179,7 @@ const Live = (() => {
           zoom: 1,
           addressControl: false, fullscreenControl: false, motionTrackingControl: false,
           zoomControl: false, panControl: false, enableCloseButton: false, showRoadLabels: false,
-          clickToGo: false, linksControl: false, motionTracking: false,
+          clickToGo: false, linksControl: true, motionTracking: false,
         });
         pano.addListener('pov_changed', syncFromPano);
         pano.addListener('position_changed', syncFromPano);
@@ -250,24 +250,45 @@ const Live = (() => {
     return { lat: p2 / D2R, lng: l2 / D2R };
   }
 
+  // Walk only on Google's own street-level imagery, within the scene area.
+  // Public photospheres include drone and rooftop shots, which made you
+  // "fly" and the figures float (they assume a camera at standing height).
+  const WALK_LIMIT_M = 80;
   let walking = false;
   async function walkToward(clientX) {
     if (!pano || walking) return;
     const v = pano.getPov();
     const hfov = 180 / Math.pow(2, pano.getZoom() ?? 1);
-    const heading = v.heading + (clientX / window.innerWidth - 0.5) * hfov;
+    const heading = (v.heading + (clientX / window.innerWidth - 0.5) * hfov + 360) % 360;
     const here = pano.getPosition(), cur = pano.getPano();
     const svc = new google.maps.StreetViewService();
+    const angle = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
     walking = true;
-    for (const dist of [12, 25, 45]) {
-      const target = stepFrom(here.lat(), here.lng(), heading, dist);
-      const found = await new Promise(res => svc.getPanorama(
-        { location: target, radius: Math.max(10, dist * 0.6), source: google.maps.StreetViewSource.OUTDOOR, preference: google.maps.StreetViewPreference.NEAREST },
-        (d, st) => res(st === 'OK' ? d.location.pano : null)));
-      if (found && found !== cur) { pano.setPano(found); pano.setPov({ heading: v.heading, pitch: v.pitch }); walking = false; return; }
-    }
-    walking = false;
-    UI.toast('No street imagery that way. Try another direction.');
+    try {
+      // 1. follow Google's own link closest to where you clicked
+      const links = (pano.getLinks() || []).filter(l => angle(l.heading, heading) < 50)
+        .sort((x, y) => angle(x.heading, heading) - angle(y.heading, heading));
+      let target = links.length ? links[0].pano : null;
+      // 2. otherwise search nearby Google imagery in that direction
+      if (!target) {
+        for (const dist of [12, 25]) {
+          const t = stepFrom(here.lat(), here.lng(), heading, dist);
+          const found = await new Promise(res => svc.getPanorama(
+            { location: t, radius: 12, source: google.maps.StreetViewSource.GOOGLE, preference: google.maps.StreetViewPreference.NEAREST },
+            (d, st) => res(st === 'OK' ? d : null)));
+          if (found && found.location.pano !== cur) { target = found.location.pano; break; }
+        }
+      }
+      if (!target) return UI.toast('No street imagery that way. Try another direction.');
+      // 3. stay near the scene so the figures remain around you
+      const info = await new Promise(res => svc.getPanorama({ pano: target }, (d, st) => res(st === 'OK' ? d : null)));
+      if (info) {
+        const m = metersFromOrigin(info.location.latLng.lat(), info.location.latLng.lng());
+        if (Math.hypot(m.x, m.z) > WALK_LIMIT_M) return UI.toast('That’s the edge of this moment. Turn back toward the crowd.');
+      }
+      pano.setPano(target);
+      pano.setPov({ heading: v.heading, pitch: v.pitch });
+    } finally { walking = false; }
   }
 
   function bindDrag() {
